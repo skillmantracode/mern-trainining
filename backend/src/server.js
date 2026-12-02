@@ -56,6 +56,15 @@ app.use("/footer",FooterRoutes)
 app.use("/gallery", galleryRoutes)
 app.use("/programs",programRoutes)
 
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      status: "ok",
+    },
+  });
+});
+
 app.use(errorHandler);
 
 app.get("/", (req, res) => {

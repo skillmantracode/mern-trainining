@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 import {
   RiCalendarLine,
@@ -11,7 +12,8 @@ import {
   RiExternalLinkLine,
 } from "react-icons/ri";
 
-import { getNotices } from "../../services/api";
+import { usePublicNotices } from "../../features/notices/usePublicNotices";
+
 const API_URL = "http://localhost:5000";
 
 const formatNoticeDate = (date) => {
@@ -81,35 +83,42 @@ const getIconBg = (key) => {
 };
 
 export default function NoticeSection() {
-  const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { notices, loading, error } = usePublicNotices();
+  const { hash } = useLocation();
 
-  // FETCH NOTICES
+  const selectedNoticeId = hash.startsWith("#notice-")
+    ? hash.slice("#notice-".length)
+    : null;
+
   useEffect(() => {
-    const fetchNotices = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    if (!selectedNoticeId || loading) return;
 
-        const res = await getNotices();
+    const target = document.getElementById(
+      `notice-${selectedNoticeId}`
+    );
 
-        if (res?.success) {
-          setNotices(res.notices || []);
-        } else {
-          setError(res?.message || "Unable to load notices");
-        }
-      } catch (err) {
-        setError(
-          err.response?.data?.message || "Failed to load notices"
-        );
-      } finally {
-        setLoading(false);
-      }
+    if (!target) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "center",
+    });
+
+    target.classList.add("notice-highlight");
+
+    const timer = window.setTimeout(() => {
+      target.classList.remove("notice-highlight");
+    }, 2600);
+
+    return () => {
+      window.clearTimeout(timer);
+      target.classList.remove("notice-highlight");
     };
-
-    fetchNotices();
-  }, []);
+  }, [selectedNoticeId, loading, notices.length]);
 
   const heroNotice = notices.find((notice) => notice.isHero);
 
@@ -170,7 +179,10 @@ export default function NoticeSection() {
           <>
             {/* FEATURED NOTICE */}
             {heroNotice && (
-              <div className="relative bg-white rounded-3xl border border-slate-200/80 border-t-4 border-t-amber-500 p-6 sm:p-8 shadow-lg shadow-slate-200/60 hover:shadow-xl transition-all duration-300">
+              <div
+                id={`notice-${heroNotice._id}`}
+                className="relative bg-white rounded-3xl border border-slate-200/80 border-t-4 border-t-amber-500 p-6 sm:p-8 shadow-lg shadow-slate-200/60 hover:shadow-xl transition-all duration-300 scroll-mt-28"
+              >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
 
                   <div className="space-y-4 flex-1">
@@ -248,7 +260,8 @@ export default function NoticeSection() {
               {gridNotices.map((item) => (
                 <div
                   key={item._id}
-                  className="relative bg-white rounded-3xl border border-slate-200/80 border-t-4 border-t-amber-500 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+                  id={`notice-${item._id}`}
+                  className="relative bg-white rounded-3xl border border-slate-200/80 border-t-4 border-t-amber-500 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 scroll-mt-28"
                 >
                   <div className="space-y-4">
 
