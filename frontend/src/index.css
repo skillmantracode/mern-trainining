@@ -1,1 +1,49 @@
-@import 'tailwindcss'
+@import 'tailwindcss';
+
+@keyframes notice-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.notice-marquee__track {
+  animation: notice-marquee-scroll var(--notice-marquee-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+.notice-marquee__viewport:hover .notice-marquee__track,
+.notice-marquee__viewport:focus-within .notice-marquee__track,
+.notice-marquee__track--paused {
+  animation-play-state: paused;
+}
+
+.notice-highlight {
+  box-shadow:
+    0 0 0 3px #fbbf24,
+    0 0 0 8px rgba(251, 191, 36, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-marquee__track {
+    animation: none;
+    transform: none;
+  }
+
+  .notice-marquee__clone {
+    display: none;
+  }
+
+  .notice-marquee__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .notice-marquee__toggle {
+    display: none;
+  }
+}

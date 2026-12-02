@@ -24,6 +24,8 @@ import {
   deleteNotice,
 } from "../../../services/api";
 
+import { emitNoticesChanged } from "../../../features/notices/noticeUtils";
+
 import toast from "react-hot-toast";
 
 const initialNotice = {
@@ -267,6 +269,7 @@ export default function AdminNoticeSection() {
               : "Notice published successfully")
         );
 
+        emitNoticesChanged();
         resetForm();
         await fetchNotices();
       } else {
@@ -343,6 +346,7 @@ export default function AdminNoticeSection() {
       if (res?.success) {
         toast.success(res.message || "Notice deleted successfully");
 
+        emitNoticesChanged();
         setNotices((prev) => prev.filter((item) => item._id !== id));
 
         if (editingId === id) {
